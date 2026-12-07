@@ -111,55 +111,112 @@ def split_mame620(data):
     return chips
 
 
+def chip_hashes(data):
+    """CRC32 and SHA1 of each MAME chip half, with reference comparison.
+
+    The reference hashes identify known 620LX chips; a mismatch is advisory and
+    never makes a structurally valid image invalid.
+    """
+    chips = {}
+    for name, chip in split_mame620(data).items():
+        crc = zlib.crc32(chip) & 0xFFFFFFFF
+        sha = hashlib.sha1(chip).hexdigest()
+        ref_crc, ref_sha = MAME620[name]
+        chips[name] = {
+            'crc32': crc,
+            'sha1': sha,
+            'matches_reference': crc == ref_crc and sha == ref_sha,
+        }
+    return chips
+
+
 def mame620_report(data):
     print('MAME hp620lx chip check (reference hashes only; do not download ROMs):')
-    chips = split_mame620(data)
+    chips = chip_hashes(data)
     matched = 0
     for name in ('u1', 'u2', 'u3', 'u4'):
         if name not in chips:
             print('  %s: missing (a full 16 MiB dump is needed)' % name)
             continue
         chip = chips[name]
-        crc = zlib.crc32(chip) & 0xFFFFFFFF
-        sha = hashlib.sha1(chip).hexdigest()
-        ref_crc, ref_sha = MAME620[name]
-        ok = crc == ref_crc and sha == ref_sha
-        matched += ok
+        matched += chip['matches_reference']
         print('  %s: crc32=0x%08X sha1=%s %s' %
-              (name, crc, sha, 'MATCH' if ok else 'differs'))
+              (name, chip['crc32'], chip['sha1'],
+               'MATCH' if chip['matches_reference'] else 'differs'))
     if matched == 4:
         print('  all four chip halves match MAME hp620lx')
     elif matched:
         print('  %d of 4 chip halves match' % matched)
 
 
-def verify_bytes(data, require_marker=True):
-    lines = []
-    errors = []
-    lines.append('size: %d (0x%08X)' % (len(data), len(data)))
+def check_bytes(data, require_marker=True, chips=False):
+    """Structured form of verify_bytes(), for callers that consume results.
+
+    'errors' are structural failures that make the image unusable.  The
+    hpvga.dll marker is machine identity, not structure: it is an error only
+    when require_marker is set.  Reference chip hashes are advisory and are
+    returned separately in 'chips' when chips is true.
+    """
+    result = {
+        'size': len(data),
+        'ok': False,
+        'errors': [],
+        'header': None,
+        'marker': None,
+        'crc32': zlib.crc32(data) & 0xFFFFFFFF,
+        'sha256': hashlib.sha256(data).hexdigest(),
+        'chips': None,
+    }
     if not data:
-        return False, lines + ['error: empty file'], errors
+        result['errors'].append('empty file')
+        return result
     if len(data) > FLASH_SIZE:
-        errors.append('larger than the 16 MB flash window')
+        result['errors'].append('larger than the 16 MB flash window')
     hit = find_rom_header(data)
     if hit is None:
-        errors.append('no Windows CE ROM header found')
+        result['errors'].append('no Windows CE ROM header found')
     else:
         offset, load_pa, length, modules = hit
-        lines.append('header: offset=0x%08X load_pa=0x%08X length=0x%08X '
-                     'modules=%d' % (offset, load_pa, length, modules))
+        result['header'] = {'offset': offset, 'load_pa': load_pa,
+                            'length': length, 'modules': modules}
         if load_pa + length > FLASH_SIZE:
-            errors.append('load_pa + length exceeds the 16 MB flash window')
+            result['errors'].append(
+                'load_pa + length exceeds the 16 MB flash window')
     marker = data.find(b'hpvga.dll')
-    if marker < 0:
-        if require_marker:
-            errors.append('no hpvga.dll marker (not a 620LX ROM?)')
+    if marker >= 0:
+        result['marker'] = marker
+    elif require_marker:
+        result['errors'].append('no hpvga.dll marker (not a 620LX ROM?)')
+    if chips:
+        result['chips'] = chip_hashes(data)
+    result['ok'] = not result['errors']
+    return result
+
+
+def verify_bytes(data, require_marker=True):
+    result = check_bytes(data, require_marker)
+    lines = ['size: %d (0x%08X)' % (result['size'], result['size'])]
+    if not data:
+        return False, lines + ['error: empty file'], result['errors']
+    header = result['header']
+    if header is not None:
+        lines.append('header: offset=0x%08X load_pa=0x%08X length=0x%08X '
+                     'modules=%d' % (header['offset'], header['load_pa'],
+                                     header['length'], header['modules']))
+    if result['marker'] is None:
         lines.append('hpvga.dll: not found')
     else:
-        lines.append('hpvga.dll: found at 0x%08X' % marker)
-    lines.append('crc32: 0x%08X' % (zlib.crc32(data) & 0xFFFFFFFF))
-    lines.append('sha256: %s' % hashlib.sha256(data).hexdigest())
-    return not errors, lines, errors
+        lines.append('hpvga.dll: found at 0x%08X' % result['marker'])
+    lines.append('crc32: 0x%08X' % result['crc32'])
+    lines.append('sha256: %s' % result['sha256'])
+    return result['ok'], lines, result['errors']
+
+
+def check_file(path, require_marker=True, chips=False):
+    """Read path and return the structured check_bytes() result."""
+    with open(path, 'rb') as f:
+        data = f.read()
+    return check_bytes(data, require_marker, chips)
 
 
 def verify_file(path, require_marker=True, mame620=False):
