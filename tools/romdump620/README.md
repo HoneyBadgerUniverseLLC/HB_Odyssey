@@ -100,7 +100,9 @@ make test SHCC=$HOME/netbsd-dev/tools/bin/shle--netbsdelf-gcc \
   and header, and reads the final message.
 - `verify_dump.py --selftest` — exact, padded, headerless and oversized images.
 
-`pe_run` uses the pristine `../../upstream` sh3-emu checkout. The emulator test caught a real
+`pe_run` uses the pristine `../../upstream` sh3-emu checkout. That tree is
+created by `./emulator/setup.sh` at the commit pinned in `emulator/pins.json`;
+`make test` needs it first. The emulator test caught a real
 import-thunk bug during development (it jumped to the IAT slot rather than the pointer stored
 there); the thunk now dereferences twice before `jmp @r0`.
 
