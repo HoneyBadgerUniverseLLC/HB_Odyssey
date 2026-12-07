@@ -1,0 +1,16 @@
+/roms/*
+!/roms/README.md
+/images/
+/logs/
+/app/
+/upstream/
+/build/
+*.bin
+*.img
+*.rom
+*.exe
+*.o
+*.state
+*.pyc
+__pycache__/
+.DS_Store

@@ -1,0 +1,9 @@
+*.o
+romdump.s
+romdump_pe.s
+ce_main.s
+ce_main_pe.s
+romdump620.exe
+host_test
+pe_run
+__pycache__/
