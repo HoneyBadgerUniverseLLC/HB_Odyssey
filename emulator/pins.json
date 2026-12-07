@@ -1,0 +1,11 @@
+{
+  "repository": "Gadgetoid/sh3-emu",
+  "commit": "f9c35750d57b68c65bed8944481be23a9388eda3",
+  "ref": "main, retrieved 2026-12-07",
+  "url": "https://codeload.github.com/Gadgetoid/sh3-emu/tar.gz/f9c35750d57b68c65bed8944481be23a9388eda3",
+  "tarball_sha256": "a63583f3faac12c9ba568bc6e8ae1e99500722f4bbdcca30de6b5a1345b22672",
+  "tree_sha256": "5130d59f675c9230b70265e5154040fe267114ffcd5a82f13a64f7b7fca2c3ff",
+  "license": "MIT",
+  "license_file": "LICENSE",
+  "notes": "tree_sha256 is authoritative: SHA-256 over sorted 'path\\0file-sha256\\0' of the extracted tree. GitHub re-archives can change tarball_sha256 without changing file contents; a matching tree is the guarantee."
+}
