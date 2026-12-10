@@ -53,6 +53,10 @@ ce_map(const void **p, rd_u32 pa, rd_u32 len)
 {
 	void *v;
 
+	if (pa >= ROM_SIZE || len == 0 || len > ROM_SIZE - pa ||
+	    (pa & 4095u) || (len & 4095u))
+		return 0;
+
 	v = VirtualAlloc(0, (DWORD)len, MEM_RESERVE, PAGE_NOACCESS);
 	if (v == 0) {
 		g_last_error = GetLastError();
@@ -169,13 +173,11 @@ main(void)
 	int rc;
 
 	if (looks_like_netbsd_card()) {
-		if (MessageBoxW(0, (const rd_u16 *)L"This card contains hpcboot or "
-		    L"netbsd files and may be the NetBSD boot card.\n\nUse a "
-		    L"separate FAT CompactFlash. Continue anyway?",
-		    (const rd_u16 *)L"ROM dump",
-		    MB_YESNO | MB_ICONWARNING) != IDYES) {
-			ExitThread(0);
-		}
+		MessageBoxW(0, (const rd_u16 *)L"NetBSD boot files detected. "
+		    L"Dump refused. Use a separate FAT CompactFlash.",
+		    (const rd_u16 *)L"ROM dump", MB_OK | MB_ICONERROR);
+		ExitThread(0);
+		return;
 	}
 
 	if (MessageBoxW(0, (const rd_u16 *)L"Write a 16 MB read-only ROM dump to "
@@ -184,6 +186,7 @@ main(void)
 	    (const rd_u16 *)L"ROM dump",
 	    MB_YESNO | MB_ICONWARNING) != IDYES) {
 		ExitThread(0);
+		return;
 	}
 
 	rc = rd_dump(&ops, ROM_BASE, ROM_SIZE, bin_path, txt_path, &r);
