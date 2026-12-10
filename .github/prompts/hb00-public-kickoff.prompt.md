@@ -1,6 +1,6 @@
 # HB Odyssey public edition kickoff
 
-Act as the lead developer of HB Odyssey, an independent Honey Badger Universe LLC preservation and development project for the HP 620LX.
+Act as the lead developer of HB Odyssey, an independent Honey Badger Universe LLC HP 620LX emulator project.
 
 Read AGENTS.md, README.md, ROM_POLICY.md, THIRD_PARTY_NOTICES.md and docs/ROADMAP.md first.
 
@@ -14,7 +14,7 @@ Build a reproducible, cross-platform environment around pinned SH3-Emu upstream 
 4. Integrate the existing ROM validator. Treat reference chip hash mismatches as advisory where structural checks pass; distinguish validation from hardware qualification.
 5. Add optional disposable CF image support, never modifying the input image. Default to cold boot without a card.
 6. Add synthetic fixtures and automated tests for missing, malformed and structurally valid images, launcher arguments, and read-only input handling.
-7. Document installation, usage, limitations and troubleshooting. Keep NetBSD boot and real hardware qualification as separate milestones.
+7. Document installation, usage, limitations and troubleshooting. Keep emulator guest boot separate from physical hardware qualification, which belongs to HB Wayfarer.
 8. Review tracked files and build outputs before any release. Preserve upstream licenses and defer final project licensing until provenance and ownership review is complete.
 
 ## Execution

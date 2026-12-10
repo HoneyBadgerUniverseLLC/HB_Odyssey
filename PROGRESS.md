@@ -67,3 +67,7 @@ zlib and libslirp present, SDL3 absent.
    are compared automatically on a full 16 MiB image), then cold boot in
    sh3-emu and record what actually happens.
 5. Keep NetBSD/hpcsh boot and physical hardware as separate milestones.
+
+## Project boundary
+
+Physical Jornada qualification is tracked in [HB Wayfarer](https://github.com/HoneyBadgerUniverseLLC/HB_Wayfarer). Emulator guest boot and ROM extraction remain unverified.
