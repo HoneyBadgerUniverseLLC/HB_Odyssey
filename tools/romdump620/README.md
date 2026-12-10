@@ -36,8 +36,7 @@ the target here.
   maps with `PAGE_READONLY | PAGE_NOCACHE | PAGE_PHYSICAL`.
 - There is no flash-write or erase path in the utility.
 - Output is opened with `CREATE_NEW`; an existing dump is never replaced.
-- If the card contains `hpcboot.exe`, `netbsd` or `netbsd.gen`, it warns that this looks like the
-  NetBSD boot card and asks again before writing.
+- If the card contains `hpcboot.exe`, `netbsd` or `netbsd.gen`, it refuses to run. This is a filename heuristic, not proof that a card is safe.
 - On any map/write/close failure the partial dump is deleted.
 - The NetBSD partition is not visible through CE's file API, but adding a 16 MB
   file to the FAT partition still changes that card.  Use a separate, disposable
