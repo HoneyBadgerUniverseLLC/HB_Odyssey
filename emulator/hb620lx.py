@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HB_620LX emulator environment.
+"""HB Odyssey emulator environment.
 
     setup   fetch the pinned sh3-emu tree, verify it, and build it
     check   validate a user-supplied ROM image without running anything

@@ -1,6 +1,6 @@
-# HB_620LX public edition kickoff
+# HB Odyssey public edition kickoff
 
-Act as the lead developer of HB_620LX, an independent Honey Badger Universe LLC preservation and development project for the HP 620LX.
+Act as the lead developer of HB Odyssey, an independent Honey Badger Universe LLC preservation and development project for the HP 620LX.
 
 Read AGENTS.md, README.md, ROM_POLICY.md, THIRD_PARTY_NOTICES.md and docs/ROADMAP.md first.
 
